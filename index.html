@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Adopt me vendas</title>
+
+<style>
+    body {
+        background: #000;
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        text-align: center;
+        padding: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        background: #111;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 2px solid #222;
+    }
+
+    /* Barra de pesquisa */
+    .search-box {
+        text-align: center;
+        padding: 15px;
+    }
+    .search-box input {
+        width: 90%;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        font-size: 16px;
+        outline: none;
+        transition: 0.3s;
+    }
+    .search-box input:focus {
+        transform: scale(1.03);
+    }
+
+    /* Produtos */
+    .produtos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .item {
+        background: #111;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        transition: 0.3s;
+        border: 1px solid #222;
+    }
+
+    .item:hover {
+        transform: scale(1.05);
+        border-color: #444;
+    }
+
+    .preco {
+        color: #0f0;
+        font-weight: bold;
+        margin: 8px 0;
+    }
+
+    button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    /* Ícone do carrinho */
+    #cartIcon {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: #ffc107;
+        padding: 12px 15px;
+        border-radius: 50%;
+        font-size: 26px;
+        cursor: pointer;
+        display: none;
+        animation: pop 0.3s ease;
+        z-index: 1000;
+    }
+
+    @keyframes pop {
+        0% { transform: scale(0.4); }
+        100% { transform: scale(1); }
+    }
+
+    /* Pop-up do carrinho */
+    #cartPopup {
+        display: none;
+        position: fixed;
+        bottom: 90px;
+        right: 20px;
+        background: #111;
+        padding: 15px;
+        border-radius: 12px;
+        width: 260px;
+        border: 2px solid #333;
+        animation: show 0.3s ease;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 999;
+    }
+
+    @keyframes show {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cart-item {
+        border-bottom: 1px solid #333;
+        padding: 5px 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .remove-btn {
+        background: red;
+        padding: 3px 7px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    /* Pop-up de compra imediata */
+    #buyPopup {
+        display: none;
+        position: fixed;
+        top: 25%;
+        left: 50%;
+        transform: translate(-50%, -25%);
+        background: #111;
+        width: 80%;
+        max-width: 330px;
+        padding: 20px;
+        border-radius: 12px;
+        border: 2px solid #444;
+        animation: show 0.3s ease;
+        z-index: 1000;
+    }
+
+    #buyPopup button {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    /* RODAPÉ */
+    footer {
+        background:#111;
+        color:#aaa;
+        text-align:center;
+        padding:20px 10px;
+        margin-top:20px;
+        border-top:2px solid #222;
+        font-size:14px;
+    }
+
+</style>
+</head>
+<body>
+
+<header>Adopt me vendas</header>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Pesquisar produtos...">
+</div>
+
+<div class="produtos" id="produtos"></div>
+
+<div id="cartIcon">🛒</div>
+
+<!-- POPUP DO CARRINHO -->
+<div id="cartPopup"></div>
+
+<!-- POPUP COMPRAR AGORA -->
+<div id="buyPopup">
+    <div id="buyText"></div>
+    <button onclick="finalizarCompra()">Enviar pedido via WhatsApp</button>
+    <button style="background:red" onclick="closeBuy()">Fechar</button>
+</div>
+
+<!-- RODAPÉ -->
+<footer>
+    <div><strong>Criador da loja:</strong> Christofer Eduardo Hartmann</div>
+    <div><strong>WhatsApp:</strong> +55 42 9949-4872</div>
+    <div><strong>Email:</strong> eduardohartmannchristofer434@gmail.com</div>
+    <div style="margin-top:10px;">Todos os direitos reservados © 2025 Adopt me vendas. Esta loja foi desenvolvida para venda de produtos virtuais do Roblox de forma segura e prática para todos os usuários.</div>
+</footer>
+
+<script>
+// LISTA DE PRODUTOS
+const produtos = [
+"Esquilo Ratatoskr","Chifríneo","RÃ ABORÍCOLA","Pula pulante","Teiú","Gato persa","Robô",
+"Gaio azul","Lobo fantasma","Espinito","Orangotango","Periquito","Cuíca-d'água","Caruncho",
+"Zebra","Civeta listrada","Camelo","Dingo","Golfinho","Asno","Marujo de alga","Mahi mahi",
+"Topeira","Poodle","Boca de sapo australiano","Formiga","Beluga","Gato","Barata","Cachorro",
+"Peixe boi","Cobra de jardim","Lontra","Ouriço",
+"Brincos flor cadente","Touca de kaijúnior","Sapatos de leprechaun","Mochila de arbusto",
+"Bastão de cacto","Colar gótico","Capa de gelo","Distintivo do orgulho intersexo","Microfone",
+"Boné holográfico",
+"Xícara maluca","Moto azul","Caminhonete festiva","Bolha humana","Patins bola de circo",
+"Treno caseiro","Motorbike","Patins de sabão","Relógio de viajante do tempo","Van de entregas",
+"Martelo do Thor","Guia de livro","Balão celestial","Cata vento da Vinci","Brinquedo bola de energia",
+"Gancho gelado","Brinquedo de meia de biscoito","Perfume do amor","Gancho de garota mágica",
+"Cata vento de drone","Balão bichinho sorridente","Mordedor de escova","Gancho medieval",
+"Brinquedo de aviãozinho de papel","Balão de amendoim","Pipa de coelho de bolinho de arroz",
+"Balão robô","Brinquedo de rosa","Bateria de aço","Trompete","Mordedor buquê","Balão de cereja",
+"Gancho em chamas","Balão congelado","Pelúcia de mamona de arrrepiar","Mordedor dente feliz",
+"Brinquedo de cubo de gelo","Disco voador vitória-regia","Pergaminho de brinquedo",
+"Chocalho olímpico","Amiguinho amendoim","Tintura para pet limão geada","Boneco de neve posicionavel",
+"Amigo rgb","Robô de pelúcia","Guia de videira","Disco voador alado","Papel de embrulho de brinquedo",
+"Carrinho catapulta","Carrinho de máquina de bichinhos","Carrinho de drone","Carrinho de tronco rústico",
+"Chapéu de kiwi"
+];
+
+// Preços automáticos (baixos)
+function gerarPreco() {
+    return (Math.random() * 7 + 3).toFixed(2);
+}
+
+let precoTabela = {};
+produtos.forEach(p => precoTabela[p] = gerarPreco());
+
+// Montar produtos
+function gerarProdutos() {
+    let html = "";
+    produtos.forEach(p => {
+        html += `
+            <div class="item">
+                <div>${p}</div>
+                <div class="preco">R$ ${precoTabela[p]}</div>
+                <button onclick="addCarrinho('${p}')">Adicionar ao carrinho</button>
+                <button style="background:#28a745" onclick="comprarDireto('${p}')">Comprar agora</button>
+            </div>
+        `;
+    });
+    document.getElementById("produtos").innerHTML = html;
+}
+gerarProdutos();
+
+// PESQUISA
+document.getElementById("search").addEventListener("input", () => {
+    let q = search.value.toLowerCase();
+    document.querySelectorAll(".item").forEach(div => {
+        div.style.display = div.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+});
+
+// CARRINHO
+let carrinho = [];
+
+function addCarrinho(nome) {
+    carrinho.push(nome);
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    document.getElementById("cartIcon").style.display = carrinho.length ? "block" : "none";
+
+    let html = "<h3>Carrinho</h3>";
+    carrinho.forEach((p, i) => {
+        html += `
+            <div class="cart-item">
+                ${p}
+                <span class="remove-btn" onclick="removeItem(${i})">X</span>
+            </div>`;
+    });
+
+    html += `<button onclick="comprarCarrinho()">Comprar Agora</button>`;
+    html += `<button style="background:red" onclick="closeCart()">Fechar</button>`;
+
+    document.getElementById("cartPopup").innerHTML = html;
+}
+
+function removeItem(i) {
+    carrinho.splice(i, 1);
+    atualizarCarrinho();
+}
+
+function closeCart() {
+    document.getElementById("cartPopup").style.display = "none";
+}
+
+document.getElementById("cartIcon").onclick = () => {
+    document.getElementById("cartPopup").style.display = "block";
+};
+
+// COMPRAR DIRETO
+let itemCompra = "";
+
+function comprarDireto(nome) {
+    itemCompra = nome;
+    document.getElementById("buyText").innerHTML =
+        `Você está comprando: <br><br><b>${nome}</b><br>Valor: R$ ${precoTabela[nome]}`;
+    document.getElementById("buyPopup").style.display = "block";
+}
+
+function closeBuy() {
+    document.getElementById("buyPopup").style.display = "none";
+}
+
+function finalizarCompra() {
+    let msg = `Olá! Quero comprar:\n\n${itemCompra} - R$ ${precoTabela[itemCompra]}`;
+    window.location.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+}
+
+// COMPRA DO CARRINHO
+function comprarCarrinho() {
+    let msg = "Olá! Quero finalizar esta compra:\n\n";
+    carrinho.forEach(p => msg += `• ${p} - R$ ${precoTabela[p]}\n`);
+    window.location.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+}
+
+</script>
+
+</body>
+</html>
